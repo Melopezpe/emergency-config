@@ -11,6 +11,9 @@ requirements = python3,kivy,pyjnius,android
 # 👇 Servicio correctamente declarado
 android.services = EmergencyService:./service/main.py:foreground
 
+# 👇 ESTA ES LA LÍNEA DE LA ORIENTACION DE LA PANTALLA
+orientation = portrait
+
 # Permisos
 android.permissions = CALL_PHONE,SEND_SMS,INTERNET,WAKE_LOCK,RECEIVE_BOOT_COMPLETED,FOREGROUND_SERVICE,POST_NOTIFICATIONS,SCHEDULE_EXACT_ALARM
 
