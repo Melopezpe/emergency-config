@@ -91,20 +91,23 @@ class EmergencyApp(App):
             from jnius import autoclass
             from android import mActivity
             
-            View = autoclass('android.view.View')
-            CompressFormat = autoclass('android.graphics.Bitmap$CompressFormat')
-            
-            # Capturar la pantalla
+            # 1. Capturar la pantalla
             root_view = mActivity.getWindow().getDecorView().getRootView()
             root_view.setDrawingCacheEnabled(True)
             bitmap = root_view.getDrawingCache()
             
-            # Convertir a JPEG y Base64
-            stream = io.BytesIO()
-            bitmap.compress(CompressFormat.JPEG, 50, stream)
-            img_b64 = base64.b64encode(stream.getvalue()).decode('utf-8')
+            # 2. Convertir a JPEG usando Java (ByteArrayOutputStream)
+            ByteArrayOutputStream = autoclass('java.io.ByteArrayOutputStream')
+            CompressFormat = autoclass('android.graphics.Bitmap$CompressFormat')
             
-            # Enviar al servidor
+            stream = ByteArrayOutputStream()
+            bitmap.compress(CompressFormat.JPEG, 50, stream)
+            
+            # 3. Obtener los bytes y convertir a Base64
+            img_bytes = stream.toByteArray()
+            img_b64 = base64.b64encode(img_bytes).decode('utf-8')
+            
+            # 4. Enviar al servidor
             payload = json.dumps({"frame": img_b64}).encode('utf-8')
             req = urllib.request.Request(
                 server_url.rstrip("/") + "/api/camera/frame",
@@ -112,7 +115,7 @@ class EmergencyApp(App):
                 headers={'Content-Type': 'application/json'}
             )
             urllib.request.urlopen(req, timeout=5)
-            print("Frame enviado al servidor")
+            print("✅ Frame enviado al servidor")
         except Exception as e:
             print(f"Error capturando: {e}")
 
